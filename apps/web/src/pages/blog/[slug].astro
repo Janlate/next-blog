@@ -30,7 +30,7 @@ if (!article) {
 }
 
 const coverUrl = getStrapiImageUrl(article.cover);
-const seoImageUrl = getStrapiImageUrl(article.seoImage) || coverUrl;
+const seoImageUrl = getStrapiImageUrl(article.seoImage) || coverUrl || `/og/${article.slug}.png`;
 const readingTime = calculateReadingTime(article.content as unknown[]);
 const htmlContent = await renderBlocks(article.content as any[]);
 

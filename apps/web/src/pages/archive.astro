@@ -1,0 +1,70 @@
+---
+export const prerender = true;
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllArticles } from '../lib/strapi';
+
+const articles = await getAllArticles();
+const grouped = new Map<number, Map<string, typeof articles>>();
+
+for (const article of articles) {
+  const date = new Date(article.publishedAt);
+  const year = date.getFullYear();
+  const month = date.toLocaleDateString('th-TH', { month: 'long' });
+
+  if (!grouped.has(year)) grouped.set(year, new Map());
+  const yearMap = grouped.get(year)!;
+  if (!yearMap.has(month)) yearMap.set(month, []);
+  yearMap.get(month)!.push(article);
+}
+
+const sortedYears = [...grouped.keys()].sort((a, b) => b - a);
+
+function formatShortDateTh(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('th-TH', {
+    day: 'numeric',
+    month: 'short',
+  });
+}
+---
+
+<BaseLayout
+  title="Archive — Janlate Blog"
+  description="รวมบทความทั้งหมดจาก Janlate Blog จัดเรียงตามปีและเดือน"
+>
+  <div class="container mx-auto px-4 py-12 max-w-3xl">
+    <div class="mb-10">
+      <h1 class="text-3xl sm:text-4xl font-semibold mb-3">Archive</h1>
+      <p class="text-base-content/60 text-lg">บทความทั้งหมด {articles.length} บทความ</p>
+    </div>
+
+    {sortedYears.map((year) => {
+      const months = grouped.get(year)!;
+      return (
+        <section class="mb-10">
+          <h2 class="text-2xl font-semibold mb-4">{year}</h2>
+
+          {[...months.entries()].map(([month, monthArticles]) => (
+            <div class="mb-6 ml-2">
+              <h3 class="text-lg font-medium text-primary mb-2">{month}</h3>
+              <ul class="space-y-2 ml-2">
+                {monthArticles.map((article) => (
+                  <li class="flex items-baseline gap-3">
+                    <time class="text-sm text-base-content/60 shrink-0 w-16">
+                      {formatShortDateTh(article.publishedAt)}
+                    </time>
+                    <a
+                      href={`/blog/${article.slug}`}
+                      class="hover:text-primary transition-colors"
+                    >
+                      {article.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      );
+    })}
+  </div>
+</BaseLayout>
