@@ -5,7 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from '../../components/PostCard.astro';
 import CategoryBadge from '../../components/CategoryBadge.astro';
 import ShareButtons from '../../components/ShareButtons.astro';
-import { getArticle, getAllArticles, getArticlesByCategory, getStrapiImageUrl } from '../../lib/strapi';
+import { getAllArticles, getArticlesByCategory, getStrapiImageUrl } from '../../lib/strapi';
 import { calculateReadingTime } from '../../lib/readingTime';
 import { renderBlocks } from '../../lib/blockRenderer';
 import { blogPostingSchema, breadcrumbSchema } from '../../lib/jsonLd';
@@ -15,14 +15,13 @@ export const getStaticPaths = (async () => {
   const articles = await getAllArticles();
   return articles.map((article) => ({
     params: { slug: article.slug },
+    props: { article },
   }));
 }) satisfies GetStaticPaths;
 
-const { slug } = Astro.params;
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') || '';
 
-const article = await getArticle(slug!);
-
+const { article } = Astro.props;
 if (!article) {
   return Astro.redirect('/404');
 }

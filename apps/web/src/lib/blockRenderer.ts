@@ -1,4 +1,16 @@
-import { codeToHtml } from 'shiki';
+import { createHighlighter, type Highlighter } from 'shiki';
+
+let highlighter: Highlighter | null = null;
+
+async function getShikiHighlighter(): Promise<Highlighter> {
+  if (!highlighter) {
+    highlighter = await createHighlighter({
+      themes: ['github-light', 'github-dark'],
+      langs: ['typescript', 'javascript', 'html', 'css', 'json', 'bash', 'python', 'go', 'rust', 'sql', 'yaml', 'markdown', 'text'],
+    });
+  }
+  return highlighter;
+}
 
 function escapeHtml(text: string): string {
   return text
@@ -62,7 +74,8 @@ async function renderCodeBlock(block: any): Promise<string> {
   const safeLang = escapeHtml(lang);
 
   try {
-    const html = await codeToHtml(code, {
+    const hl = await getShikiHighlighter();
+    const html = hl.codeToHtml(code, {
       lang,
       themes: {
         light: 'github-light',
@@ -126,8 +139,10 @@ export async function renderBlocks(blocks: any[]): Promise<string> {
         case 'image': {
           const src = sanitizeUrl(block.image?.url || '');
           const alt = escapeAttr(block.image?.alternativeText || '');
-          const widthAttr = Number(block.image?.width) ? ` width="${Number(block.image.width)}"` : '';
-          const heightAttr = Number(block.image?.height) ? ` height="${Number(block.image.height)}"` : '';
+          const w = Number(block.image?.width) || 0;
+          const h = Number(block.image?.height) || 0;
+          const widthAttr = w ? ` width="${w}"` : '';
+          const heightAttr = h ? ` height="${h}"` : '';
           if (!src) return '';
           return `<img src="${src}" alt="${alt}"${widthAttr}${heightAttr} loading="lazy" />`;
         }

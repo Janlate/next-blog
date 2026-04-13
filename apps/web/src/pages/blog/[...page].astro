@@ -1,13 +1,11 @@
 ---
 export const prerender = true;
 import type { GetStaticPaths } from 'astro';
-import { Icon } from 'astro-icon/components';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import CategoryBadge from '../../components/CategoryBadge.astro';
-import { getAllArticles, getCategories, getStrapiImageUrl } from '../../lib/strapi';
+import CompactArticleCard from '../../components/CompactArticleCard.astro';
+import { getAllArticles, getCategoriesSafe, getStrapiImageUrl } from '../../lib/strapi';
 import { calculateReadingTime } from '../../lib/readingTime';
 import { collectionPageSchema } from '../../lib/jsonLd';
-import { formatDateTh } from '../../lib/formatDate';
 import ScrollAnimation from '../../components/ScrollAnimation.astro';
 import EmptyState from '../../components/EmptyState.astro';
 
@@ -23,13 +21,7 @@ export const getStaticPaths = (async ({ paginate }) => {
 const { page } = Astro.props;
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') || '';
 
-let categories: any[] = [];
-try {
-  const catResponse = await getCategories();
-  categories = catResponse.data;
-} catch {
-  // Categories not available
-}
+const categories = await getCategoriesSafe();
 
 const currentPageUrl = page.currentPage === 1
   ? `${siteUrl}/blog`
@@ -81,47 +73,18 @@ const jsonLd = collectionPageSchema({
       <EmptyState subtitle="กลับมาเยี่ยมชมอีกครั้งในภายหลัง" />
     ) : (
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-        {page.data.map((article: any) => {
-          const coverUrl = getStrapiImageUrl(article.cover);
-          const readingTime = calculateReadingTime(article.content as unknown[]);
-          return (
-            <a href={`/blog/${article.slug}`} class="group block animate-on-scroll">
-              <article class="overflow-hidden">
-                <figure class="overflow-hidden rounded-xl">
-                  {coverUrl ? (
-                    <img
-                      src={coverUrl}
-                      alt={article.cover?.alternativeText || article.title}
-                      class="object-cover w-full aspect-video group-hover:scale-105 transition-transform duration-500 ease-out"
-                      loading="lazy"
-                      width="600"
-                      height="338"
-                    />
-                  ) : (
-                    <div class="w-full aspect-video bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
-                      <Icon name="tabler:photo" class="h-10 w-10 text-base-content/40" />
-                    </div>
-                  )}
-                </figure>
-                <div class="pt-3 space-y-1">
-                  {article.category && (
-                    <span class="text-xs text-primary font-medium">{article.category.name}</span>
-                  )}
-                  <h2 class="text-base font-semibold leading-snug line-clamp-2 group-hover:opacity-75 transition-opacity duration-100">
-                    {article.title}
-                  </h2>
-                  <p class="text-sm text-base-content/60 line-clamp-2">
-                    {article.excerpt}
-                  </p>
-                  <div class="flex items-center gap-3 text-xs text-base-content/60 pt-1">
-                    <time datetime={article.publishedAt}>{formatDateTh(article.publishedAt)}</time>
-                    <span>{readingTime} นาทีอ่าน</span>
-                  </div>
-                </div>
-              </article>
-            </a>
-          );
-        })}
+        {page.data.map((article: any) => (
+          <CompactArticleCard
+            title={article.title}
+            slug={article.slug}
+            coverUrl={getStrapiImageUrl(article.cover)}
+            coverAlt={article.cover?.alternativeText || article.title}
+            categoryName={article.category?.name}
+            excerpt={article.excerpt}
+            publishedAt={article.publishedAt}
+            readingTime={calculateReadingTime(article.content as unknown[])}
+          />
+        ))}
       </div>
     )}
 

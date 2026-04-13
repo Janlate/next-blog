@@ -1,0 +1,57 @@
+---
+import { Icon } from 'astro-icon/components';
+import { formatDateTh } from '../lib/formatDate';
+
+interface Props {
+  title: string;
+  slug: string;
+  coverUrl: string | null;
+  coverAlt: string;
+  categoryName?: string;
+  excerpt?: string;
+  publishedAt: string;
+  readingTime?: number;
+}
+
+const { title, slug, coverUrl, coverAlt, categoryName, excerpt, publishedAt, readingTime } = Astro.props;
+---
+
+<a href={`/blog/${slug}`} class="group block animate-on-scroll">
+  <article class="overflow-hidden">
+    <figure class="overflow-hidden rounded-xl">
+      {coverUrl ? (
+        <img
+          src={coverUrl}
+          alt={coverAlt}
+          class="object-cover w-full aspect-video group-hover:scale-105 transition-transform duration-500 ease-out"
+          loading="lazy"
+          width="600"
+          height="338"
+        />
+      ) : (
+        <div class="w-full aspect-video bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
+          <Icon name="tabler:photo" class="h-10 w-10 text-base-content/40" />
+        </div>
+      )}
+    </figure>
+    <div class="pt-3 space-y-1">
+      {categoryName && (
+        <span class="text-xs text-primary font-medium">{categoryName}</span>
+      )}
+      <h3 class="text-base font-semibold leading-snug line-clamp-2 group-hover:opacity-75 transition-opacity duration-100">
+        {title}
+      </h3>
+      {excerpt && (
+        <p class="text-sm text-base-content/60 line-clamp-2">
+          {excerpt}
+        </p>
+      )}
+      <div class="flex items-center gap-3 text-xs text-base-content/60 pt-1">
+        <time datetime={publishedAt}>{formatDateTh(publishedAt)}</time>
+        {readingTime !== undefined && (
+          <span>{readingTime} นาทีอ่าน</span>
+        )}
+      </div>
+    </div>
+  </article>
+</a>

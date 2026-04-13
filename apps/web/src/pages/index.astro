@@ -3,7 +3,8 @@ export const prerender = true;
 import { Icon } from 'astro-icon/components';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CategoryBadge from '../components/CategoryBadge.astro';
-import { getArticles, getCategories, getStrapiImageUrl } from '../lib/strapi';
+import CompactArticleCard from '../components/CompactArticleCard.astro';
+import { getArticles, getCategoriesSafe, getStrapiImageUrl } from '../lib/strapi';
 import { calculateReadingTime } from '../lib/readingTime';
 import { websiteSchema } from '../lib/jsonLd';
 import { formatDateTh } from '../lib/formatDate';
@@ -17,15 +18,12 @@ let categories: any[] = [];
 let fetchError = false;
 
 try {
-  const [articlesRes, categoriesRes] = await Promise.all([
-    getArticles(1, 10),
-    getCategories(),
-  ]);
+  const articlesRes = await getArticles(1, 10);
   articles = articlesRes.data;
-  categories = categoriesRes.data;
 } catch {
   fetchError = true;
 }
+categories = await getCategoriesSafe();
 
 const featuredArticle = articles[0] || null;
 const moreArticles = articles.slice(1);
@@ -148,37 +146,14 @@ function getCategoryIcon(slug: string): string {
           <h2 class="text-2xl sm:text-3xl font-semibold mb-8 animate-on-scroll">บทความเพิ่มเติม</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {moreArticles.map((article) => (
-              <a href={`/blog/${article.slug}`} class="group block animate-on-scroll">
-                <article class="overflow-hidden">
-                  {/* Artwork — 16:9, radius 12px, no padding */}
-                  <figure class="overflow-hidden rounded-xl">
-                    {getStrapiImageUrl(article.cover) ? (
-                      <img
-                        src={getStrapiImageUrl(article.cover)!}
-                        alt={article.cover?.alternativeText || article.title}
-                        class="object-cover w-full aspect-video group-hover:scale-105 transition-transform duration-500 ease-out"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div class="w-full aspect-video bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
-                        <Icon name="tabler:photo" class="h-10 w-10 text-base-content/40" />
-                      </div>
-                    )}
-                  </figure>
-                  {/* Text area — tight padding */}
-                  <div class="pt-3 space-y-1">
-                    {article.category && (
-                      <span class="text-xs text-primary font-medium">{article.category.name}</span>
-                    )}
-                    <h3 class="text-base font-semibold leading-snug line-clamp-2 group-hover:opacity-75 transition-opacity duration-100">
-                      {article.title}
-                    </h3>
-                    <p class="text-xs text-base-content/60">
-                      <time datetime={article.publishedAt}>{formatDateTh(article.publishedAt)}</time>
-                    </p>
-                  </div>
-                </article>
-              </a>
+              <CompactArticleCard
+                title={article.title}
+                slug={article.slug}
+                coverUrl={getStrapiImageUrl(article.cover)}
+                coverAlt={article.cover?.alternativeText || article.title}
+                categoryName={article.category?.name}
+                publishedAt={article.publishedAt}
+              />
             ))}
           </div>
 

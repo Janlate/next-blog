@@ -81,6 +81,7 @@ export async function getArticles(page = 1, pageSize = 10) {
   return fetchAPI<StrapiArticle[]>('/articles', {
     'populate[cover]': 'true',
     'populate[category]': 'true',
+    'populate[seoImage]': 'true',
     'sort': 'publishedAt:desc',
     'pagination[page]': String(page),
     'pagination[pageSize]': String(pageSize),
@@ -126,6 +127,16 @@ export async function getCategories() {
   return fetchAPI<StrapiCategory[]>('/categories', {
     'sort': 'name:asc',
   });
+}
+
+/** Fetch categories with error handling — returns empty array on failure */
+export async function getCategoriesSafe(): Promise<StrapiCategory[]> {
+  try {
+    const res = await getCategories();
+    return res.data;
+  } catch {
+    return [];
+  }
 }
 
 export async function getArticlesByCategory(categorySlug: string, page = 1, pageSize = 10) {
