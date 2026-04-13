@@ -3,27 +3,39 @@ import { Icon } from 'astro-icon/components';
 ---
 
 <label class="swap swap-rotate btn btn-ghost btn-circle" aria-label="เปลี่ยนธีม">
-  <input type="checkbox" data-toggle-theme="forest-dark,forest" data-act-class="ACTIVECLASS" />
+  <input type="checkbox" id="theme-toggle" />
   <Icon name="tabler:sun" class="swap-off h-5 w-5" />
   <Icon name="tabler:moon" class="swap-on h-5 w-5" />
 </label>
 
 <script>
-  function syncThemeCheckbox() {
+  const LIGHT = 'forest';
+  const DARK = 'forest-dark';
+
+  function applyTheme(theme: string) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    const cb = document.getElementById('theme-toggle') as HTMLInputElement | null;
+    if (cb) cb.checked = theme === DARK;
+  }
+
+  function initThemeToggle() {
+    const cb = document.getElementById('theme-toggle') as HTMLInputElement | null;
+    if (!cb) return;
+
+    // Sync checkbox with current theme
     const current = document.documentElement.getAttribute('data-theme');
-    const checkboxes = document.querySelectorAll<HTMLInputElement>('[data-toggle-theme]');
-    checkboxes.forEach((cb) => {
-      const themes = cb.getAttribute('data-toggle-theme')?.split(',') || [];
-      // checked = first theme is active (forest-dark)
-      cb.checked = current === themes[0];
+    cb.checked = current === DARK;
+
+    // Remove old listener by replacing element (clean way to avoid stacking)
+    const fresh = cb.cloneNode(true) as HTMLInputElement;
+    cb.parentNode?.replaceChild(fresh, cb);
+
+    fresh.addEventListener('change', () => {
+      applyTheme(fresh.checked ? DARK : LIGHT);
     });
   }
 
-  // Sync on load and after Astro swap
-  syncThemeCheckbox();
-  document.addEventListener('astro:after-swap', syncThemeCheckbox);
-
-  // Also sync when theme changes (via mutation observer on data-theme)
-  const observer = new MutationObserver(syncThemeCheckbox);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  initThemeToggle();
+  document.addEventListener('astro:after-swap', initThemeToggle);
 </script>
