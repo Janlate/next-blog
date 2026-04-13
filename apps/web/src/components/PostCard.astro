@@ -1,0 +1,69 @@
+---
+import { Icon } from 'astro-icon/components';
+import CategoryBadge from './CategoryBadge.astro';
+import { formatDateTh } from '../lib/formatDate';
+
+interface Props {
+  title: string;
+  slug: string;
+  excerpt: string;
+  coverUrl: string | null;
+  coverAlt: string;
+  categoryName: string | null;
+  categorySlug: string | null;
+  readingTime: number;
+  publishedAt: string;
+}
+
+const {
+  title,
+  slug,
+  excerpt,
+  coverUrl,
+  coverAlt,
+  categoryName,
+  categorySlug,
+  readingTime,
+  publishedAt,
+} = Astro.props;
+
+---
+
+<article class="card bg-base-200 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer sm:card-side">
+  <figure class="shrink-0 sm:w-48 sm:h-auto h-48 overflow-hidden">
+    {coverUrl ? (
+      <img
+        src={coverUrl}
+        alt={coverAlt}
+        class="object-cover w-full h-full sm:rounded-l-box sm:rounded-t-none rounded-t-box"
+        loading="lazy"
+        width="192"
+        height="192"
+      />
+    ) : (
+      <div class="w-full h-full bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center sm:rounded-l-box sm:rounded-t-none rounded-t-box">
+        <Icon name="tabler:photo" class="h-10 w-10 text-base-content/40" />
+      </div>
+    )}
+  </figure>
+
+  <div class="card-body p-4 sm:p-5 gap-2">
+    <h2 class="card-title text-base sm:text-lg leading-snug">
+      <a href={`/blog/${slug}`} class="hover:text-primary transition-colors duration-200 link-hover">
+        {title}
+      </a>
+    </h2>
+
+    <p class="text-sm text-base-content/70 line-clamp-2">{excerpt}</p>
+
+    <div class="card-actions items-center mt-auto flex-wrap gap-2">
+      {categoryName && categorySlug && (
+        <CategoryBadge name={categoryName} slug={categorySlug} />
+      )}
+      <div class="flex items-center gap-3 text-xs text-base-content/50 ml-auto">
+        <span>{readingTime} นาทีอ่าน</span>
+        <time datetime={publishedAt}>{formatDateTh(publishedAt)}</time>
+      </div>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,224 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@plugin "daisyui" {
+  themes: forest --default, forest-dark --prefersdark;
+}
+
+@theme {
+  --font-sans: "Kanit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Forest Green Theme — Light */
+@plugin "daisyui/theme" {
+  name: "forest";
+  default: true;
+  color-scheme: light;
+  --color-base-100: oklch(0.98 0.005 160);
+  --color-base-200: oklch(0.95 0.012 160);
+  --color-base-300: oklch(0.92 0.018 160);
+  --color-base-content: oklch(0.18 0.04 160);
+  --color-primary: oklch(0.55 0.17 160);
+  --color-primary-content: oklch(1 0 0);
+  --color-secondary: oklch(0.75 0.14 85);
+  --color-secondary-content: oklch(0.15 0.02 85);
+  --color-accent: oklch(0.6 0.14 195);
+  --color-accent-content: oklch(1 0 0);
+  --color-neutral: oklch(0.22 0.04 160);
+  --color-neutral-content: oklch(0.98 0 0);
+}
+
+/* Forest Green Theme — Dark (#18342B base) */
+@plugin "daisyui/theme" {
+  name: "forest-dark";
+  color-scheme: dark;
+  --color-base-100: oklch(0.16 0.01 264);
+  --color-base-200: oklch(0.13 0.01 264);
+  --color-base-300: oklch(0.10 0.01 264);
+  --color-base-content: oklch(0.92 0.01 160);
+  --color-primary: oklch(0.72 0.17 160);
+  --color-primary-content: oklch(0.12 0.03 160);
+  --color-secondary: oklch(0.82 0.13 85);
+  --color-secondary-content: oklch(0.15 0.02 85);
+  --color-accent: oklch(0.7 0.12 195);
+  --color-accent-content: oklch(0.12 0.02 195);
+  --color-neutral: oklch(0.25 0.04 160);
+  --color-neutral-content: oklch(0.95 0 0);
+}
+
+/* ===== Apple Music Design System Utilities ===== */
+
+/* Material/Glassmorphism layers */
+.material-thin {
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.material-regular {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+[data-theme="forest-dark"] .material-thin {
+  background: rgba(30, 30, 30, 0.5);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+[data-theme="forest-dark"] .material-regular {
+  background: rgba(30, 30, 30, 0.65);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Apple shadow elevation scale */
+.shadow-apple-sm {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+}
+.shadow-apple-md {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.06);
+}
+.shadow-apple-lg {
+  box-shadow: 0 12px 40px rgba(0,0,0,0.15), 0 4px 12px rgba(0,0,0,0.08);
+}
+
+/* Ambient glow behind cards */
+.ambient-glow {
+  position: relative;
+}
+.ambient-glow::before {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  background: radial-gradient(ellipse at center, var(--glow-color, rgba(24,52,43,0.15)) 0%, transparent 70%);
+  filter: blur(40px);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.ambient-glow:hover::before {
+  opacity: 1;
+}
+
+/* Artwork overlay gradient for text on images */
+.artwork-overlay {
+  background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 40%, transparent 100%);
+}
+
+/* ===== Apple Music Interactive Elements ===== */
+
+/* --- Timing tokens (from Apple HIG) --- */
+/* --duration-instant: 100ms (hover, color)
+   --duration-fast:    200ms (button feedback)
+   --duration-normal:  300ms (modals, pages)
+   --ease-default:     cubic-bezier(0.25, 0.1, 0.25, 1.0)
+   --ease-spring:      cubic-bezier(0.34, 1.56, 0.64, 1) */
+
+/* --- Base Button --- */
+.btn {
+  border-radius: 9999px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em;
+  transition: background 100ms ease,
+              color 100ms ease,
+              border-color 100ms ease,
+              box-shadow 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
+              transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.btn:active {
+  transform: scale(0.97) !important;
+}
+
+/* --- Primary Button --- */
+.btn-primary {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.btn-primary:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+  transform: translateY(-1px);
+}
+
+/* --- Outline Button --- */
+
+/* Light mode */
+.btn-outline {
+  border-color: rgba(60, 60, 67, 0.18);
+  color: inherit;
+}
+.btn-outline:hover {
+  background: rgba(120, 120, 128, 0.12) !important;
+  border-color: rgba(60, 60, 67, 0.29) !important;
+  color: inherit !important;
+  transform: translateY(-1px);
+}
+
+/* Dark mode */
+[data-theme="forest-dark"] .btn-outline {
+  border-color: rgba(255, 255, 255, 0.12);
+  color: rgba(235, 235, 245, 0.86);
+}
+[data-theme="forest-dark"] .btn-outline:hover {
+  background: rgba(120, 120, 128, 0.24) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+/* --- Ghost Button --- */
+.btn-ghost {
+  color: inherit;
+}
+.btn-ghost:hover {
+  background: rgba(120, 120, 128, 0.12) !important;
+  color: inherit !important;
+}
+[data-theme="forest-dark"] .btn-ghost:hover {
+  background: rgba(120, 120, 128, 0.24) !important;
+}
+
+/* --- Badge --- */
+.badge {
+  border-radius: 9999px !important;
+  transition: background 100ms ease, color 100ms ease, border-color 100ms ease !important;
+}
+.badge:hover {
+  filter: brightness(1.1);
+}
+
+/* --- Links (non-button) --- */
+a:not(.btn):not(.badge):not(.card) {
+  transition: color 100ms ease, opacity 100ms ease;
+}
+a:not(.btn):not(.badge):not(.card):hover {
+  opacity: 0.75;
+}
+
+/* --- Card hover (Apple Music style) --- */
+.card {
+  transition: transform 300ms cubic-bezier(0.25, 0.1, 0.25, 1),
+              box-shadow 300ms cubic-bezier(0.25, 0.1, 0.25, 1) !important;
+}
+.card:hover {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+}
+[data-theme="forest-dark"] .card:hover {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* --- Menu items (navbar, drawer) --- */
+.menu a {
+  transition: background 100ms ease, color 100ms ease !important;
+}
+.menu a:hover {
+  background: rgba(120, 120, 128, 0.12) !important;
+  color: inherit !important;
+}
+[data-theme="forest-dark"] .menu a:hover {
+  background: rgba(120, 120, 128, 0.24) !important;
+}
+
+/* --- Reduced motion --- */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .card, .badge, a {
+    transition-duration: 0.01ms !important;
+  }
+}

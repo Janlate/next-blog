@@ -1,0 +1,261 @@
+---
+export const prerender = true;
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryBadge from '../components/CategoryBadge.astro';
+import { getArticles, getCategories, getStrapiImageUrl } from '../lib/strapi';
+import { calculateReadingTime } from '../lib/readingTime';
+import { websiteSchema } from '../lib/jsonLd';
+import { formatDateTh } from '../lib/formatDate';
+import ScrollAnimation from '../components/ScrollAnimation.astro';
+import EmptyState from '../components/EmptyState.astro';
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || '';
+
+let articles: any[] = [];
+let categories: any[] = [];
+let fetchError = false;
+
+try {
+  const [articlesRes, categoriesRes] = await Promise.all([
+    getArticles(1, 10),
+    getCategories(),
+  ]);
+  articles = articlesRes.data;
+  categories = categoriesRes.data;
+} catch {
+  fetchError = true;
+}
+
+const featuredArticle = articles[0] || null;
+const moreArticles = articles.slice(1);
+
+const categoryIcons: Record<string, string> = {
+  default: 'tabler:tag',
+  technology: 'tabler:device-laptop',
+  lifestyle: 'tabler:heart',
+  travel: 'tabler:plane',
+  food: 'tabler:salad',
+  programming: 'tabler:code',
+  design: 'tabler:palette',
+  review: 'tabler:star',
+  tutorial: 'tabler:book',
+  news: 'tabler:news',
+};
+
+function getCategoryIcon(slug: string): string {
+  return categoryIcons[slug] || categoryIcons.default;
+}
+---
+
+<BaseLayout
+  title="Janlate Blog — เรื่องราวจากชีวิตประจำวัน"
+  description="บล็อกส่วนตัวที่รวบรวมเรื่องราว ประสบการณ์ และสิ่งที่ได้เรียนรู้จากชีวิตประจำวัน"
+  jsonLd={websiteSchema(siteUrl, 'Janlate Blog')}
+>
+  <!-- Hero Section -->
+  <section class="px-4 sm:px-6 pt-10 sm:pt-16 pb-16 sm:pb-20">
+    <div class="hero-section relative mx-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-primary/10 bg-gradient-to-br from-primary/5 via-base-100 to-base-300/50 px-6 py-14 text-center transition-all duration-700 ease-out md:px-12 md:py-20 animate-on-scroll">
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-tight mb-6 animate-on-scroll">
+        เรื่องราวจาก<span class="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">ชีวิตประจำวัน</span>
+      </h1>
+      <p class="text-base-content/60 text-lg sm:text-xl max-w-2xl mx-auto mb-10 animate-on-scroll">
+        บล็อกส่วนตัวที่รวบรวมประสบการณ์ สิ่งที่ได้เรียนรู้ และเรื่องราวที่อยากแบ่งปันให้ทุกคนได้อ่าน
+      </p>
+      <div class="flex flex-wrap justify-center gap-4 animate-on-scroll">
+        <a href="/blog" class="btn btn-primary btn-lg">
+          <Icon name="tabler:book" class="h-5 w-5" />
+          อ่านบทความ
+        </a>
+        <a href="/about" class="btn btn-outline btn-lg">
+          <Icon name="tabler:user" class="h-5 w-5" />
+          เกี่ยวกับ
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {fetchError ? (
+    <div class="container mx-auto max-w-5xl px-4 pb-16">
+      <div class="alert alert-warning">
+        <Icon name="tabler:alert-triangle" class="h-5 w-5" />
+        <span>ไม่สามารถเชื่อมต่อกับระบบจัดการเนื้อหาได้ในขณะนี้ กรุณาลองใหม่ภายหลัง</span>
+      </div>
+    </div>
+  ) : articles.length === 0 ? (
+    <EmptyState />
+  ) : (
+    <>
+      <!-- Featured Article -->
+      {featuredArticle && (
+        <section class="container mx-auto max-w-5xl px-4 pb-16 animate-on-scroll">
+          <h2 class="text-2xl sm:text-3xl font-semibold mb-8">บทความล่าสุด</h2>
+          <article class="card bg-base-200/80 shadow-apple-md hover:shadow-apple-lg transition-all duration-300 lg:card-side overflow-hidden">
+            <figure class="lg:w-1/2 shrink-0 overflow-hidden">
+              {getStrapiImageUrl(featuredArticle.cover) ? (
+                <img
+                  src={getStrapiImageUrl(featuredArticle.cover)!}
+                  alt={featuredArticle.cover?.alternativeText || featuredArticle.title}
+                  class="object-cover w-full h-64 lg:h-full aspect-video"
+                  width="1200"
+                  height="630"
+                  loading="eager"
+                />
+              ) : (
+                <div class="w-full h-64 lg:h-full bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center aspect-video">
+                  <Icon name="tabler:photo" class="h-16 w-16 text-base-content/40" />
+                </div>
+              )}
+            </figure>
+            <div class="card-body lg:w-1/2 p-6 sm:p-8 justify-center gap-4">
+              {featuredArticle.category && (
+                <div>
+                  <CategoryBadge name={featuredArticle.category.name} slug={featuredArticle.category.slug} />
+                </div>
+              )}
+              <h3 class="card-title text-xl sm:text-2xl lg:text-3xl leading-snug">
+                <a href={`/blog/${featuredArticle.slug}`} class="hover:text-primary transition-colors duration-200">
+                  {featuredArticle.title}
+                </a>
+              </h3>
+              <p class="text-base-content/60 line-clamp-3 text-sm sm:text-base">
+                {featuredArticle.excerpt}
+              </p>
+              <div class="flex items-center justify-between mt-2">
+                <div class="flex items-center gap-3 text-sm text-base-content/60">
+                  <span class="flex items-center gap-1">
+                    <Icon name="tabler:calendar" class="h-4 w-4" />
+                    <time datetime={featuredArticle.publishedAt}>{formatDateTh(featuredArticle.publishedAt)}</time>
+                  </span>
+                  <span class="flex items-center gap-1">
+                    <Icon name="tabler:clock" class="h-4 w-4" />
+                    {calculateReadingTime(featuredArticle.content as unknown[])} นาทีอ่าน
+                  </span>
+                </div>
+                <a href={`/blog/${featuredArticle.slug}`} class="btn btn-primary btn-sm">
+                  อ่านต่อ
+                  <Icon name="tabler:arrow-right" class="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+          </article>
+        </section>
+      )}
+
+      <!-- More Articles Grid -->
+      {moreArticles.length > 0 && (
+        <section class="container mx-auto max-w-5xl px-4 pb-16">
+          <h2 class="text-2xl sm:text-3xl font-semibold mb-8 animate-on-scroll">บทความเพิ่มเติม</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            {moreArticles.map((article) => (
+              <a href={`/blog/${article.slug}`} class="group block animate-on-scroll">
+                <article class="overflow-hidden">
+                  {/* Artwork — 16:9, radius 12px, no padding */}
+                  <figure class="overflow-hidden rounded-xl">
+                    {getStrapiImageUrl(article.cover) ? (
+                      <img
+                        src={getStrapiImageUrl(article.cover)!}
+                        alt={article.cover?.alternativeText || article.title}
+                        class="object-cover w-full aspect-video group-hover:scale-105 transition-transform duration-500 ease-out"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div class="w-full aspect-video bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
+                        <Icon name="tabler:photo" class="h-10 w-10 text-base-content/40" />
+                      </div>
+                    )}
+                  </figure>
+                  {/* Text area — tight padding */}
+                  <div class="pt-3 space-y-1">
+                    {article.category && (
+                      <span class="text-xs text-primary font-medium">{article.category.name}</span>
+                    )}
+                    <h3 class="text-base font-semibold leading-snug line-clamp-2 group-hover:opacity-75 transition-opacity duration-100">
+                      {article.title}
+                    </h3>
+                    <p class="text-xs text-base-content/60">
+                      <time datetime={article.publishedAt}>{formatDateTh(article.publishedAt)}</time>
+                    </p>
+                  </div>
+                </article>
+              </a>
+            ))}
+          </div>
+
+          <!-- View all link -->
+          <div class="text-center mt-10">
+            <a href="/blog" class="btn btn-primary btn-outline">
+              ดูบทความทั้งหมด
+              <Icon name="tabler:arrow-right" class="h-5 w-5" />
+            </a>
+          </div>
+        </section>
+      )}
+    </>
+  )}
+
+  <!-- Categories Section -->
+  {categories.length > 0 && (
+    <section class="container mx-auto max-w-5xl px-4 pb-20 animate-on-scroll">
+      <div class="text-center mb-10">
+        <h2 class="text-2xl sm:text-3xl font-semibold mb-3">เลือกหมวดหมู่</h2>
+        <p class="text-base-content/60">เลือกอ่านบทความตามหมวดหมู่ที่คุณสนใจ</p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-3">
+        {categories.map((category) => (
+          <a
+            href={`/category/${category.slug}`}
+            class="btn btn-outline gap-2 hover:btn-primary transition-all duration-300 hover:shadow-apple-sm"
+          >
+            <Icon name={getCategoryIcon(category.slug)} class="h-5 w-5" />
+            {category.name}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <style is:global>
+    /* Hero dark mode gradient */
+    [data-theme="forest-dark"] .hero-section {
+      border-color: rgba(255, 255, 255, 0.06);
+      background: linear-gradient(to bottom right,
+        oklch(0.20 0.02 264),
+        oklch(0.14 0.01 264),
+        oklch(0.16 0.03 160 / 0.2)
+      );
+    }
+
+    /* Apple Music card glow on hover */
+    .card {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card:hover {
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15),
+                  0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+    [data-theme="forest-dark"] .card:hover {
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4),
+                  0 0 40px rgba(24, 52, 43, 0.3),
+                  0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    /* Cover image zoom on hover */
+    .card figure img {
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card:hover figure img {
+      transform: scale(1.04);
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .card, .card figure img {
+        transition: none;
+      }
+    }
+  </style>
+
+  <ScrollAnimation />
+</BaseLayout>

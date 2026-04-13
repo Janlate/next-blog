@@ -1,0 +1,193 @@
+---
+export const prerender = true;
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { personSchema } from '../lib/jsonLd';
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || '';
+
+const jsonLd = personSchema({
+  name: 'Te',
+  description:
+    'นักพัฒนาซอฟต์แวร์ชาวไทยที่หลงใหลใน Web Development และ Open Source พร้อมแบ่งปันความรู้ผ่านบล็อก',
+  url: `${siteUrl}/about`,
+  socialLinks: [
+    'https://github.com/TePlus',
+    'https://x.com/TePlus',
+    'https://linkedin.com/in/TePlus',
+  ],
+});
+
+const skills = [
+  { name: 'TypeScript', icon: 'tabler:brand-typescript', color: 'badge-info' },
+  { name: 'React', icon: 'tabler:brand-react', color: 'badge-primary' },
+  { name: 'Next.js', icon: 'tabler:brand-nextjs', color: 'badge-neutral' },
+  { name: 'Astro', icon: 'tabler:rocket', color: 'badge-secondary' },
+  { name: 'Node.js', icon: 'tabler:brand-nodejs', color: 'badge-success' },
+  { name: 'Tailwind CSS', icon: 'tabler:brand-tailwind', color: 'badge-info' },
+  { name: 'Docker', icon: 'tabler:brand-docker', color: 'badge-primary' },
+  { name: 'PostgreSQL', icon: 'tabler:database', color: 'badge-warning' },
+];
+
+const experiences = [
+  {
+    icon: 'tabler:code',
+    title: 'Full-Stack Development',
+    description: 'พัฒนาเว็บแอปพลิเคชันตั้งแต่ Frontend จนถึง Backend ด้วย TypeScript ecosystem',
+  },
+  {
+    icon: 'tabler:cloud',
+    title: 'Cloud & DevOps',
+    description: 'ออกแบบและ deploy ระบบบน Cloud พร้อม CI/CD pipeline ที่มีประสิทธิภาพ',
+  },
+  {
+    icon: 'tabler:users',
+    title: 'Technical Writing',
+    description: 'เขียนบทความเทคนิคเป็นภาษาไทยเพื่อช่วยให้นักพัฒนาไทยเข้าถึงความรู้ได้ง่ายขึ้น',
+  },
+];
+---
+
+<BaseLayout
+  title="เกี่ยวกับ — Janlate Blog"
+  description="ทำความรู้จักกับ Te — นักพัฒนาซอฟต์แวร์ชาวไทยผู้หลงใหลใน Web Development และการแบ่งปันความรู้ผ่านบล็อก"
+  jsonLd={jsonLd}
+>
+  <section class="container mx-auto px-4 py-8 max-w-3xl">
+    <!-- Avatar + Name -->
+    <div class="text-center mb-10">
+      <h1 class="text-3xl font-semibold mb-2">เกี่ยวกับ Janlate Blog</h1>
+      <p class="text-base-content/60">Software Developer จากประเทศไทย</p>
+    </div>
+
+    <!-- Bio -->
+    <div class="prose prose-lg max-w-none mb-10">
+      <p>
+        สวัสดีครับ! ผมชื่อ Te เป็นนักพัฒนาซอฟต์แวร์ที่มีประสบการณ์ด้าน Web Development
+        อาศัยอยู่ในประเทศไทย และทำงานกับเทคโนโลยีสาย JavaScript/TypeScript เป็นหลัก ทั้ง React,
+        Next.js, Astro และ Node.js
+      </p>
+      <p>
+        ผมเชื่อว่าความรู้ยิ่งแบ่งปันยิ่งเติบโต
+        บล็อกนี้จึงเป็นพื้นที่ที่ผมใช้บันทึกสิ่งที่ได้เรียนรู้ ทั้งเรื่องเทคนิคการเขียนโค้ด
+        แนวคิดในการออกแบบระบบ เครื่องมือที่น่าสนใจ รวมถึงประสบการณ์ต่าง ๆ ที่ได้พบเจอในฐานะนักพัฒนา
+        หวังว่าบทความเหล่านี้จะเป็นประโยชน์กับเพื่อน ๆ นักพัฒนาชาวไทยไม่มากก็น้อยครับ
+      </p>
+    </div>
+
+    <!-- Expertise -->
+    <div class="card bg-base-200 mb-6">
+      <div class="card-body">
+        <h2 class="card-title mb-4">
+          <Icon name="tabler:briefcase" class="h-5 w-5 text-primary" />
+          สิ่งที่ผมทำ
+        </h2>
+        <div class="grid gap-4 sm:grid-cols-3">
+          {
+            experiences.map((item) => (
+              <div class="flex flex-col items-center text-center p-4 rounded-lg bg-base-100">
+                <Icon name={item.icon} class="h-8 w-8 text-primary mb-3" />
+                <h3 class="font-semibold text-sm mb-1">{item.title}</h3>
+                <p class="text-base-content/60 text-xs">{item.description}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Skills -->
+    <div class="card bg-base-200 mb-6">
+      <div class="card-body">
+        <h2 class="card-title mb-4">
+          <Icon name="tabler:tools" class="h-5 w-5 text-primary" />
+          เทคโนโลยีที่ใช้งาน
+        </h2>
+        <div class="flex flex-wrap gap-2">
+          {
+            skills.map((skill) => (
+              <div class={`badge ${skill.color} gap-1.5 py-3 px-3`}>
+                <Icon name={skill.icon} class="h-3.5 w-3.5" />
+                {skill.name}
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- What you'll find -->
+    <div class="card bg-base-200 mb-6">
+      <div class="card-body">
+        <h2 class="card-title mb-4">
+          <Icon name="tabler:notebook" class="h-5 w-5 text-primary" />
+          เนื้อหาในบล็อกนี้
+        </h2>
+        <ul class="space-y-2 text-sm">
+          <li class="flex items-start gap-2">
+            <Icon name="tabler:check" class="h-4 w-4 text-success mt-0.5 shrink-0" />
+            <span>บทความเกี่ยวกับ Web Development ทั้ง Frontend และ Backend</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <Icon name="tabler:check" class="h-4 w-4 text-success mt-0.5 shrink-0" />
+            <span>วิธีใช้งานเครื่องมือและไลบรารีต่าง ๆ ในระบบนิเวศ JavaScript/TypeScript</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <Icon name="tabler:check" class="h-4 w-4 text-success mt-0.5 shrink-0" />
+            <span>แนวทางการออกแบบระบบและ Best Practices ที่ได้เรียนรู้จากการทำงานจริง</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <Icon name="tabler:check" class="h-4 w-4 text-success mt-0.5 shrink-0" />
+            <span>ประสบการณ์ บทเรียน และมุมมองจากชีวิตนักพัฒนาซอฟต์แวร์</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Social links -->
+    <div class="card bg-base-200">
+      <div class="card-body items-center text-center">
+        <h2 class="card-title">ติดต่อ & ติดตาม</h2>
+        <p class="text-base-content/60 text-sm mb-4">
+          พูดคุย แลกเปลี่ยน หรือติดตามผลงานได้ผ่านช่องทางเหล่านี้ครับ
+        </p>
+        <div class="flex gap-3">
+          <!-- GitHub -->
+          <a
+            href="https://github.com/TePlus"
+            class="btn btn-ghost btn-circle"
+            aria-label="GitHub"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="tabler:brand-github" class="h-5 w-5" />
+          </a>
+          <!-- Twitter/X -->
+          <a
+            href="https://x.com/TePlus"
+            class="btn btn-ghost btn-circle"
+            aria-label="X (Twitter)"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="tabler:brand-x" class="h-5 w-5" />
+          </a>
+          <!-- LinkedIn -->
+          <a
+            href="https://linkedin.com/in/TePlus"
+            class="btn btn-ghost btn-circle"
+            aria-label="LinkedIn"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="tabler:brand-linkedin" class="h-5 w-5" />
+          </a>
+          <!-- Email -->
+          <a href="mailto:hello@myblog.dev" class="btn btn-ghost btn-circle" aria-label="Email">
+            <Icon name="tabler:mail" class="h-5 w-5" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

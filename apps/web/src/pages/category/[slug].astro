@@ -1,0 +1,91 @@
+---
+export const prerender = true;
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getCategories, getAllArticlesByCategory, getStrapiImageUrl } from '../../lib/strapi';
+import { calculateReadingTime } from '../../lib/readingTime';
+import { collectionPageSchema } from '../../lib/jsonLd';
+import EmptyState from '../../components/EmptyState.astro';
+
+export const getStaticPaths = (async () => {
+  try {
+    const response = await getCategories();
+    return response.data.map((category: any) => ({
+      params: { slug: category.slug },
+      props: { category },
+    }));
+  } catch {
+    return [];
+  }
+}) satisfies GetStaticPaths;
+
+const { category } = Astro.props;
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || '';
+
+let articles: any[] = [];
+try {
+  articles = await getAllArticlesByCategory(category.slug);
+} catch {
+  // Articles not available
+}
+
+const pageUrl = `${siteUrl}/category/${category.slug}`;
+
+const jsonLd = collectionPageSchema({
+  title: category.name,
+  description: category.description || `บทความในหมวดหมู่ ${category.name}`,
+  url: pageUrl,
+  items: articles.map((article: any) => ({
+    name: article.title,
+    url: `${siteUrl}/blog/${article.slug}`,
+  })),
+});
+---
+
+<BaseLayout
+  title={`${category.name} — Janlate Blog`}
+  description={category.description || `บทความทั้งหมดในหมวดหมู่ ${category.name}`}
+  jsonLd={jsonLd}
+>
+  <div class="container mx-auto px-4 py-8 max-w-4xl">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="breadcrumbs text-sm mb-4">
+        <ul>
+          <li><a href="/">หน้าแรก</a></li>
+          <li><a href="/blog">บทความ</a></li>
+          <li class="text-base-content/50">{category.name}</li>
+        </ul>
+      </div>
+      <h1 class="text-3xl font-semibold mb-2">{category.name}</h1>
+      {category.description && (
+        <p class="text-base-content/70">{category.description}</p>
+      )}
+      <p class="text-sm text-base-content/60 mt-2">
+        {articles.length} บทความ
+      </p>
+    </div>
+
+    <!-- Article list -->
+    {articles.length === 0 ? (
+      <EmptyState title="ยังไม่มีบทความในหมวดหมู่นี้" action={{ label: "ดูบทความทั้งหมด", href: "/blog" }} />
+    ) : (
+      <div class="space-y-4">
+        {articles.map((article: any) => (
+          <PostCard
+            title={article.title}
+            slug={article.slug}
+            excerpt={article.excerpt}
+            coverUrl={getStrapiImageUrl(article.cover)}
+            coverAlt={article.cover?.alternativeText || article.title}
+            categoryName={article.category?.name || null}
+            categorySlug={article.category?.slug || null}
+            readingTime={calculateReadingTime(article.content as unknown[])}
+            publishedAt={article.publishedAt}
+          />
+        ))}
+      </div>
+    )}
+  </div>
+</BaseLayout>

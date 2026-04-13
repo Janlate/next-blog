@@ -1,0 +1,28 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  icon?: string;
+  title?: string;
+  subtitle?: string;
+  action?: { label: string; href: string };
+}
+
+const {
+  icon = 'tabler:note-off',
+  title = 'ยังไม่มีบทความในขณะนี้',
+  subtitle,
+  action,
+} = Astro.props;
+---
+
+<div class="text-center py-16">
+  <Icon name={icon} class="h-12 w-12 text-base-content/60 mx-auto mb-4" />
+  <p class="text-base-content/60 text-lg">{title}</p>
+  {subtitle && <p class="text-base-content/60 text-sm mt-2">{subtitle}</p>}
+  {action && (
+    <a href={action.href} class="btn btn-primary btn-outline mt-4">
+      {action.label}
+    </a>
+  )}
+</div>

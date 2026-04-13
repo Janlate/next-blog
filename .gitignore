@@ -1,0 +1,37 @@
+# Dependencies
+node_modules
+
+# Build outputs
+dist
+build
+.astro
+.cache
+
+# Strapi
+.strapi
+.tmp
+.strapi-updater.json
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+.DS_Store
+
+# Superpowers
+.superpowers
+
+# Debug
+npm-debug.log*
+pnpm-debug.log*
+
+# Playwright MCP
+.playwright-mcp/
+*.png
+*.jpg

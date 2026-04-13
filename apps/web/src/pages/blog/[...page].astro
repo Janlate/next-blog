@@ -1,0 +1,162 @@
+---
+export const prerender = true;
+import type { GetStaticPaths } from 'astro';
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CategoryBadge from '../../components/CategoryBadge.astro';
+import { getAllArticles, getCategories, getStrapiImageUrl } from '../../lib/strapi';
+import { calculateReadingTime } from '../../lib/readingTime';
+import { collectionPageSchema } from '../../lib/jsonLd';
+import { formatDateTh } from '../../lib/formatDate';
+import ScrollAnimation from '../../components/ScrollAnimation.astro';
+import EmptyState from '../../components/EmptyState.astro';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  try {
+    const articles = await getAllArticles();
+    return paginate(articles, { pageSize: 12 });
+  } catch {
+    return paginate([], { pageSize: 12 });
+  }
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || '';
+
+let categories: any[] = [];
+try {
+  const catResponse = await getCategories();
+  categories = catResponse.data;
+} catch {
+  // Categories not available
+}
+
+const currentPageUrl = page.currentPage === 1
+  ? `${siteUrl}/blog`
+  : `${siteUrl}/blog/${page.currentPage}`;
+
+const jsonLd = collectionPageSchema({
+  title: 'บทความทั้งหมด',
+  description: 'รวมบทความทั้งหมดจาก Janlate Blog',
+  url: currentPageUrl,
+  items: page.data.map((article: any) => ({
+    name: article.title,
+    url: `${siteUrl}/blog/${article.slug}`,
+  })),
+});
+
+---
+
+<BaseLayout
+  title={page.currentPage === 1 ? 'บทความ — Janlate Blog' : `บทความ หน้า ${page.currentPage} — Janlate Blog`}
+  description="รวมบทความทั้งหมดเกี่ยวกับเทคโนโลยี การเขียนโปรแกรม และชีวิตประจำวัน"
+  jsonLd={jsonLd}
+>
+  <div class="container mx-auto px-4 py-12 max-w-5xl">
+    <!-- Page Header -->
+    <div class="text-center mb-10 animate-on-scroll">
+      <h1 class="text-3xl sm:text-4xl font-semibold mb-3">บทความ</h1>
+      <p class="text-base-content/60 text-lg">บทความ Tutorial และแชร์สิ่งที่น่าสนใจ</p>
+    </div>
+
+    <!-- Category filters -->
+    {categories.length > 0 && (
+      <div class="flex flex-wrap justify-center gap-2 mb-10 animate-on-scroll">
+        <a href="/blog" class="badge badge-lg badge-primary">
+          ทั้งหมด
+        </a>
+        {categories.map((cat: any) => (
+          <a
+            href={`/category/${cat.slug}`}
+            class="badge badge-lg badge-outline hover:brightness-110 hover:border-primary/50 transition-all duration-100"
+          >
+            {cat.name}
+          </a>
+        ))}
+      </div>
+    )}
+
+    <!-- Article grid -->
+    {page.data.length === 0 ? (
+      <EmptyState subtitle="กลับมาเยี่ยมชมอีกครั้งในภายหลัง" />
+    ) : (
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        {page.data.map((article: any) => {
+          const coverUrl = getStrapiImageUrl(article.cover);
+          const readingTime = calculateReadingTime(article.content as unknown[]);
+          return (
+            <a href={`/blog/${article.slug}`} class="group block animate-on-scroll">
+              <article class="overflow-hidden">
+                <figure class="overflow-hidden rounded-xl">
+                  {coverUrl ? (
+                    <img
+                      src={coverUrl}
+                      alt={article.cover?.alternativeText || article.title}
+                      class="object-cover w-full aspect-video group-hover:scale-105 transition-transform duration-500 ease-out"
+                      loading="lazy"
+                      width="600"
+                      height="338"
+                    />
+                  ) : (
+                    <div class="w-full aspect-video bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
+                      <Icon name="tabler:photo" class="h-10 w-10 text-base-content/40" />
+                    </div>
+                  )}
+                </figure>
+                <div class="pt-3 space-y-1">
+                  {article.category && (
+                    <span class="text-xs text-primary font-medium">{article.category.name}</span>
+                  )}
+                  <h2 class="text-base font-semibold leading-snug line-clamp-2 group-hover:opacity-75 transition-opacity duration-100">
+                    {article.title}
+                  </h2>
+                  <p class="text-sm text-base-content/60 line-clamp-2">
+                    {article.excerpt}
+                  </p>
+                  <div class="flex items-center gap-3 text-xs text-base-content/60 pt-1">
+                    <time datetime={article.publishedAt}>{formatDateTh(article.publishedAt)}</time>
+                    <span>{readingTime} นาทีอ่าน</span>
+                  </div>
+                </div>
+              </article>
+            </a>
+          );
+        })}
+      </div>
+    )}
+
+    <!-- Pagination -->
+    {page.lastPage > 1 && (
+      <nav class="flex justify-center mt-12" aria-label="การแบ่งหน้า">
+        <div class="join">
+          {page.url.prev ? (
+            <a href={page.url.prev} class="join-item btn">
+              &laquo; ก่อนหน้า
+            </a>
+          ) : (
+            <button class="join-item btn btn-disabled" disabled>&laquo; ก่อนหน้า</button>
+          )}
+
+          {Array.from({ length: page.lastPage }, (_, i) => i + 1).map((num) => (
+            <a
+              href={num === 1 ? '/blog' : `/blog/${num}`}
+              class:list={['join-item btn', { 'btn-active': num === page.currentPage }]}
+            >
+              {num}
+            </a>
+          ))}
+
+          {page.url.next ? (
+            <a href={page.url.next} class="join-item btn">
+              ถัดไป &raquo;
+            </a>
+          ) : (
+            <button class="join-item btn btn-disabled" disabled>ถัดไป &raquo;</button>
+          )}
+        </div>
+      </nav>
+    )}
+  </div>
+
+  <ScrollAnimation />
+</BaseLayout>

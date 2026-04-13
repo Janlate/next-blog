@@ -1,0 +1,119 @@
+---
+import { SEO } from 'astro-seo';
+import '../styles/app.css';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  ogImage?: string;
+  ogType?: string;
+  noIndex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  articleMeta?: {
+    publishedTime?: string;
+    modifiedTime?: string;
+    author?: string;
+    section?: string;
+    tags?: string[];
+  };
+}
+
+const {
+  title,
+  description,
+  canonical,
+  ogImage,
+  ogType = 'website',
+  noIndex = false,
+  jsonLd,
+  articleMeta,
+} = Astro.props;
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || '';
+const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).toString();
+const ogImageUrl = ogImage || `${siteUrl}/og-default.png`;
+
+const jsonLdScripts = jsonLd
+  ? Array.isArray(jsonLd)
+    ? jsonLd
+    : [jsonLd]
+  : [];
+---
+
+<!doctype html>
+<html lang="th" data-theme="forest">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/rss.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+    <link rel="preconnect" href={import.meta.env.STRAPI_URL || 'http://localhost:1337'} />
+
+    <SEO
+      title={title}
+      description={description}
+      canonical={canonicalUrl}
+      noindex={noIndex}
+      nofollow={noIndex}
+      openGraph={{
+        basic: {
+          title,
+          type: ogType,
+          image: ogImageUrl,
+          url: canonicalUrl,
+        },
+        optional: {
+          description,
+          siteName: 'Janlate Blog',
+        },
+        ...(articleMeta && {
+          article: {
+            publishedTime: articleMeta.publishedTime,
+            modifiedTime: articleMeta.modifiedTime,
+            authors: articleMeta.author ? [articleMeta.author] : undefined,
+            section: articleMeta.section,
+            tags: articleMeta.tags,
+          },
+        }),
+      }}
+      twitter={{
+        card: 'summary_large_image',
+        title,
+        description,
+        image: ogImageUrl,
+      }}
+    />
+
+    {jsonLdScripts.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+
+    <script>
+      import { themeChange } from 'theme-change';
+      themeChange();
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col bg-base-100 text-base-content">
+    <a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-primary focus:text-primary-content">
+      ข้ามไปยังเนื้อหาหลัก
+    </a>
+
+    <Navbar />
+    <SearchDialog />
+
+    <main id="content" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+  </body>
+</html>

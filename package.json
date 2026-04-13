@@ -1,0 +1,25 @@
+{
+  "name": "next-blog",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel -r run dev",
+    "dev:web": "pnpm --filter @next-blog/web dev",
+    "dev:cms": "pnpm --filter @next-blog/cms dev",
+    "build": "pnpm --filter @next-blog/cms build && pnpm --filter @next-blog/web build",
+    "build:web": "pnpm --filter @next-blog/web build",
+    "lint": "pnpm -r run lint",
+    "test": "pnpm --filter @next-blog/web test",
+    "test:e2e": "pnpm --filter @next-blog/web test:e2e"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "workerd",
+      "@swc/core"
+    ]
+  }
+}

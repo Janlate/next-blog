@@ -1,0 +1,112 @@
+---
+import { Icon } from 'astro-icon/components';
+import ThemeToggle from './ThemeToggle.astro';
+---
+
+<header class="navbar material-thin sticky top-0 z-40">
+  <div class="navbar-start">
+    <!-- Mobile menu button -->
+    <button class="btn btn-ghost lg:hidden" aria-label="เมนู" id="mobile-menu-btn">
+      <Icon name="tabler:menu-2" class="h-5 w-5" />
+    </button>
+    <a href="/" class="btn btn-ghost text-xl font-semibold gap-2">
+      <span class="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Janlate Blog</span>
+    </a>
+  </div>
+
+  <div class="navbar-end gap-2">
+    <ul class="menu menu-horizontal px-1 gap-1 hidden lg:flex">
+      <li><a href="/" class="hover:text-primary transition-colors duration-200">หน้าแรก</a></li>
+      <li><a href="/blog" class="hover:text-primary transition-colors duration-200">บทความ</a></li>
+      <li><a href="/about" class="hover:text-primary transition-colors duration-200">เกี่ยวกับ</a></li>
+    </ul>
+    <button class="btn btn-ghost btn-circle" aria-label="ค้นหา" data-open-search>
+      <Icon name="tabler:search" class="h-5 w-5" />
+    </button>
+    <ThemeToggle />
+  </div>
+</header>
+
+<!-- Mobile Drawer Menu -->
+<div id="mobile-drawer-overlay" class="fixed inset-0 bg-black/50 z-50 hidden opacity-0 transition-opacity duration-300"></div>
+<nav id="mobile-drawer" class="fixed top-0 left-0 h-full w-72 bg-base-200/95 backdrop-blur-xl z-50 -translate-x-full transition-transform duration-300 ease-out shadow-2xl">
+  <div class="flex flex-col h-full">
+    <!-- Drawer Header -->
+    <div class="flex items-center justify-between p-4 border-b border-base-content/10">
+      <a href="/" class="flex items-center gap-2 font-semibold text-lg">
+        <span class="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Janlate Blog</span>
+      </a>
+      <button id="mobile-menu-close" class="btn btn-ghost btn-circle btn-sm" aria-label="ปิดเมนู">
+        <Icon name="tabler:x" class="h-5 w-5" />
+      </button>
+    </div>
+
+    <!-- Drawer Links -->
+    <ul class="menu gap-1 p-4 flex-1">
+      <li>
+        <a href="/" class="flex items-center gap-3 text-base py-3">
+          <Icon name="tabler:home" class="h-5 w-5 text-primary" />
+          หน้าแรก
+        </a>
+      </li>
+      <li>
+        <a href="/blog" class="flex items-center gap-3 text-base py-3">
+          <Icon name="tabler:article" class="h-5 w-5 text-primary" />
+          บทความ
+        </a>
+      </li>
+      <li>
+        <a href="/about" class="flex items-center gap-3 text-base py-3">
+          <Icon name="tabler:user" class="h-5 w-5 text-primary" />
+          เกี่ยวกับ
+        </a>
+      </li>
+    </ul>
+
+    <!-- Drawer Footer -->
+    <div class="p-4 border-t border-base-content/10">
+      <p class="text-xs text-base-content/60 text-center">Janlate Blog &copy; {new Date().getFullYear()}</p>
+    </div>
+  </div>
+</nav>
+
+<script>
+  function initMobileMenu() {
+    const btn = document.getElementById('mobile-menu-btn');
+    const close = document.getElementById('mobile-menu-close');
+    const overlay = document.getElementById('mobile-drawer-overlay');
+    const drawer = document.getElementById('mobile-drawer');
+
+    if (!btn || !close || !overlay || !drawer) return;
+
+    function open() {
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        overlay.classList.add('opacity-100');
+        overlay.classList.remove('opacity-0');
+        drawer.classList.remove('-translate-x-full');
+      });
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
+      overlay.classList.remove('opacity-100');
+      overlay.classList.add('opacity-0');
+      drawer.classList.add('-translate-x-full');
+      document.body.style.overflow = '';
+      setTimeout(() => overlay.classList.add('hidden'), 300);
+    }
+
+    btn.addEventListener('click', open);
+    close.addEventListener('click', closeMenu);
+    overlay.addEventListener('click', closeMenu);
+
+    // Close on link click
+    drawer.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', closeMenu);
+    });
+  }
+
+  initMobileMenu();
+  document.addEventListener('astro:after-swap', initMobileMenu);
+</script>

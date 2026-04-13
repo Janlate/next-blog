@@ -1,0 +1,94 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  url: string;
+  title: string;
+}
+
+const { url, title } = Astro.props;
+
+const encodedUrl = encodeURIComponent(url);
+const encodedTitle = encodeURIComponent(title);
+---
+
+<div class="flex items-center gap-1 flex-wrap">
+  <span class="text-sm text-base-content/60 mr-1">แชร์:</span>
+
+  <!-- Twitter/X -->
+  <a
+    href={`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="btn btn-ghost btn-circle"
+    aria-label="แชร์ไปยัง Twitter"
+  >
+    <Icon name="tabler:brand-x" class="h-4 w-4" />
+  </a>
+
+  <!-- Facebook -->
+  <a
+    href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="btn btn-ghost btn-circle"
+    aria-label="แชร์ไปยัง Facebook"
+  >
+    <Icon name="tabler:brand-facebook" class="h-4 w-4" />
+  </a>
+
+  <!-- Line -->
+  <a
+    href={`https://social-plugins.line.me/lineit/share?url=${encodedUrl}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="btn btn-ghost btn-circle"
+    aria-label="แชร์ไปยัง Line"
+  >
+    <Icon name="tabler:brand-line" class="h-4 w-4" />
+  </a>
+
+  <!-- Copy Link -->
+  <button
+    class="btn btn-ghost btn-circle"
+    aria-label="คัดลอกลิงก์"
+    data-copy-url={url}
+  >
+    <Icon name="tabler:link" class="h-4 w-4" />
+  </button>
+</div>
+
+<script>
+  function initCopyButtons() {
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-url]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const url = btn.dataset.copyUrl;
+        if (!url) return;
+
+        try {
+          await navigator.clipboard.writeText(url);
+          const originalLabel = btn.getAttribute('aria-label');
+          btn.setAttribute('aria-label', 'คัดลอกแล้ว!');
+
+          // Brief visual feedback via tooltip or class
+          btn.classList.add('btn-success');
+          setTimeout(() => {
+            btn.classList.remove('btn-success');
+            btn.setAttribute('aria-label', originalLabel || 'คัดลอกลิงก์');
+          }, 2000);
+        } catch {
+          // Fallback for older browsers
+          const input = document.createElement('input');
+          input.value = url;
+          document.body.appendChild(input);
+          input.select();
+          document.execCommand('copy');
+          document.body.removeChild(input);
+        }
+      });
+    });
+  }
+
+  initCopyButtons();
+  document.addEventListener('astro:after-swap', initCopyButtons);
+</script>

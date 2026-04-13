@@ -1,0 +1,278 @@
+---
+export const prerender = true;
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import CategoryBadge from '../../components/CategoryBadge.astro';
+import ShareButtons from '../../components/ShareButtons.astro';
+import { getArticle, getAllArticles, getArticlesByCategory, getStrapiImageUrl } from '../../lib/strapi';
+import { calculateReadingTime } from '../../lib/readingTime';
+import { renderBlocks } from '../../lib/blockRenderer';
+import { blogPostingSchema, breadcrumbSchema } from '../../lib/jsonLd';
+import { formatDateTh } from '../../lib/formatDate';
+
+export const getStaticPaths = (async () => {
+  const articles = await getAllArticles();
+  return articles.map((article) => ({
+    params: { slug: article.slug },
+  }));
+}) satisfies GetStaticPaths;
+
+const { slug } = Astro.params;
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || '';
+
+const article = await getArticle(slug!);
+
+if (!article) {
+  return Astro.redirect('/404');
+}
+
+const coverUrl = getStrapiImageUrl(article.cover);
+const seoImageUrl = getStrapiImageUrl(article.seoImage) || coverUrl;
+const readingTime = calculateReadingTime(article.content as unknown[]);
+const htmlContent = await renderBlocks(article.content as any[]);
+
+const pageTitle = article.seoTitle || article.title;
+const pageDescription = article.seoDescription || article.excerpt;
+const pageUrl = `${siteUrl}/blog/${article.slug}`;
+
+// Related posts
+let relatedArticles: any[] = [];
+if (article.category?.slug) {
+  try {
+    const relatedResponse = await getArticlesByCategory(article.category.slug, 1, 4);
+    relatedArticles = relatedResponse.data
+      .filter((a: any) => a.slug !== article.slug)
+      .slice(0, 3);
+  } catch {
+    // Related articles not available
+  }
+}
+
+// Breadcrumb items
+const breadcrumbItems = [
+  { name: 'หน้าแรก', url: siteUrl || '/' },
+  { name: 'บทความ', url: `${siteUrl}/blog` },
+  ...(article.category
+    ? [{ name: article.category.name, url: `${siteUrl}/category/${article.category.slug}` }]
+    : []),
+  { name: article.title, url: pageUrl },
+];
+
+const jsonLd = [
+  blogPostingSchema(
+    {
+      title: article.title,
+      excerpt: article.excerpt,
+      slug: article.slug,
+      publishedAt: article.publishedAt,
+      updatedAt: article.updatedAt,
+      coverUrl,
+      authorName: 'Janlate Blog',
+      categoryName: article.category?.name || null,
+      tags: article.tags,
+    },
+    siteUrl,
+  ),
+  breadcrumbSchema(breadcrumbItems),
+];
+---
+
+<BaseLayout
+  title={`${pageTitle} — Janlate Blog`}
+  description={pageDescription}
+  ogImage={seoImageUrl || undefined}
+  ogType="article"
+  noIndex={article.noIndex}
+  canonical={article.canonicalUrl || undefined}
+  jsonLd={jsonLd}
+  articleMeta={{
+    publishedTime: article.publishedAt,
+    modifiedTime: article.updatedAt,
+    author: 'Janlate Blog',
+    section: article.category?.name,
+    tags: article.tags || undefined,
+  }}
+>
+  <article class="container mx-auto px-4 py-8 max-w-3xl">
+    <!-- Breadcrumbs -->
+    <div class="breadcrumbs text-sm mb-6">
+      <ul>
+        <li><a href="/">หน้าแรก</a></li>
+        <li><a href="/blog">บทความ</a></li>
+        {article.category && (
+          <li><a href={`/category/${article.category.slug}`}>{article.category.name}</a></li>
+        )}
+        <li class="text-base-content/50">{article.title}</li>
+      </ul>
+    </div>
+
+    <!-- Cover image -->
+    {coverUrl && (
+      <figure class="rounded-box overflow-hidden mb-8 aspect-video">
+        <img
+          src={coverUrl}
+          alt={article.cover?.alternativeText || article.title}
+          class="w-full h-full object-cover"
+          width={article.cover?.width}
+          height={article.cover?.height}
+          loading="eager"
+          decoding="async"
+        />
+      </figure>
+    )}
+
+    <!-- Header -->
+    <header class="mb-8">
+      <h1 class="text-3xl md:text-4xl font-semibold mb-4 leading-tight">{article.title}</h1>
+      <div class="flex items-center gap-3 flex-wrap text-sm text-base-content/60">
+        <time datetime={article.publishedAt}>{formatDateTh(article.publishedAt)}</time>
+        <span>&middot;</span>
+        <span>{readingTime} นาทีในการอ่าน</span>
+        {article.category && (
+          <>
+            <span>&middot;</span>
+            <CategoryBadge name={article.category.name} slug={article.category.slug} />
+          </>
+        )}
+      </div>
+      {article.tags && article.tags.length > 0 && (
+        <div class="flex flex-wrap gap-1 mt-3">
+          {article.tags.map((tag: string) => (
+            <span class="badge badge-ghost badge-sm">{tag}</span>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <!-- Content -->
+    <div class="prose prose-lg max-w-none mb-10" set:html={htmlContent} />
+
+    <!-- Share buttons -->
+    <div class="divider" />
+    <ShareButtons title={article.title} url={pageUrl} />
+
+    <!-- Related posts -->
+    {relatedArticles.length > 0 && (
+      <section class="mt-12">
+        <h2 class="text-2xl font-semibold mb-6">บทความที่เกี่ยวข้อง</h2>
+        <div class="space-y-4">
+          {relatedArticles.map((related: any) => (
+            <PostCard
+              title={related.title}
+              slug={related.slug}
+              excerpt={related.excerpt}
+              coverUrl={getStrapiImageUrl(related.cover)}
+              coverAlt={related.cover?.alternativeText || related.title}
+              categoryName={related.category?.name || null}
+              categorySlug={related.category?.slug || null}
+              readingTime={calculateReadingTime(related.content as unknown[])}
+              publishedAt={related.publishedAt}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+
+  <script>
+    function initCopyButtons() {
+      document.querySelectorAll('.code-copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const wrapper = btn.closest('.code-block-wrapper');
+          const code = wrapper?.querySelector('pre code, pre span');
+          const text = code?.textContent || '';
+
+          try {
+            await navigator.clipboard.writeText(text);
+            const label = btn.querySelector('span');
+            if (label) {
+              const orig = label.textContent;
+              label.textContent = 'คัดลอกแล้ว!';
+              btn.classList.add('copied');
+              setTimeout(() => {
+                label.textContent = orig;
+                btn.classList.remove('copied');
+              }, 2000);
+            }
+          } catch {}
+        });
+      });
+    }
+    initCopyButtons();
+    document.addEventListener('astro:after-swap', initCopyButtons);
+  </script>
+
+  <style is:global>
+    .code-block-wrapper {
+      position: relative;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      margin: 1.5rem 0;
+      border: 1px solid rgba(128, 128, 128, 0.2) !important;
+    }
+    [data-theme="forest-dark"] .code-block-wrapper {
+      border-color: rgba(255, 255, 255, 0.15) !important;
+    }
+    .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 1rem;
+      background: oklch(var(--b2));
+      border-bottom: 1px solid oklch(var(--bc) / 0.1);
+      font-size: 0.75rem;
+    }
+    .code-block-lang {
+      color: oklch(var(--bc) / 0.5);
+      font-family: monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .code-copy-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 0.375rem;
+      color: oklch(var(--bc) / 0.5);
+      background: transparent;
+      border: 1px solid oklch(var(--bc) / 0.1);
+      cursor: pointer;
+      font-size: 0.7rem;
+      transition: all 0.2s;
+    }
+    .code-copy-btn:hover {
+      color: oklch(var(--bc) / 0.8);
+      border-color: oklch(var(--bc) / 0.2);
+      background: oklch(var(--bc) / 0.05);
+    }
+    .code-copy-btn.copied {
+      color: oklch(var(--su));
+      border-color: oklch(var(--su) / 0.3);
+    }
+    .code-block-wrapper pre {
+      margin: 0 !important;
+      border-radius: 0 !important;
+      border: none !important;
+    }
+    .code-block-wrapper .shiki {
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      font-size: 0.875rem;
+      line-height: 1.7;
+    }
+    /* Shiki dual theme: light by default */
+    .shiki,
+    .shiki span {
+      color: var(--shiki-light) !important;
+      background-color: var(--shiki-light-bg) !important;
+    }
+    /* Dark mode: switch to dark theme colors */
+    [data-theme="forest-dark"] .shiki,
+    [data-theme="forest-dark"] .shiki span {
+      color: var(--shiki-dark) !important;
+      background-color: var(--shiki-dark-bg) !important;
+    }
+  </style>
+</BaseLayout>

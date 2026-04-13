@@ -1,0 +1,32 @@
+---
+export const prerender = true;
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 — ไม่พบหน้านี้"
+  description="หน้าที่คุณกำลังค้นหาไม่มีอยู่หรือถูกย้ายไปแล้ว"
+  noIndex={true}
+>
+  <div class="min-h-[60vh] flex items-center justify-center">
+    <div class="text-center px-4">
+      <div class="text-8xl font-semibold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent mb-4">
+        404
+      </div>
+      <h1 class="text-2xl font-semibold mb-2">ไม่พบหน้านี้</h1>
+      <p class="text-base-content/60 mb-8 max-w-md mx-auto">
+        หน้าที่คุณกำลังค้นหาไม่มีอยู่หรือถูกย้ายไปแล้ว
+      </p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <a href="/" class="btn btn-primary">
+          <Icon name="tabler:home" class="h-5 w-5 mr-1" />
+          กลับหน้าแรก
+        </a>
+        <a href="/blog" class="btn btn-outline">
+          อ่านบทความ
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

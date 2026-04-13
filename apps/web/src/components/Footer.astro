@@ -1,0 +1,64 @@
+---
+import { Icon } from 'astro-icon/components';
+---
+
+<footer class="bg-base-200 border-t border-base-content/5">
+  <div class="container mx-auto max-w-5xl px-6 py-12 sm:py-16">
+    <!-- Top: Brand + Nav -->
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-10">
+      <!-- Brand -->
+      <div class="max-w-xs">
+        <a href="/" class="flex items-center gap-2 mb-3">
+          <img src="/favicon.svg" alt="Janlate Blog" class="h-8 w-8 rounded-lg" />
+          <span class="font-semibold text-xl bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Janlate Blog</span>
+        </a>
+        <p class="text-sm text-base-content/70 leading-relaxed">
+          บล็อกส่วนตัวที่รวบรวมเรื่องราว ประสบการณ์ และสิ่งที่ได้เรียนรู้จากชีวิตประจำวัน
+        </p>
+      </div>
+
+      <!-- Nav Columns -->
+      <div class="flex gap-16">
+        <div>
+          <p class="font-semibold text-sm text-base-content/80 mb-3">เมนู</p>
+          <ul class="space-y-2 text-sm">
+            <li><a href="/" class="text-base-content/60 hover:text-primary transition-colors">หน้าแรก</a></li>
+            <li><a href="/blog" class="text-base-content/60 hover:text-primary transition-colors">บทความ</a></li>
+            <li><a href="/about" class="text-base-content/60 hover:text-primary transition-colors">เกี่ยวกับ</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="font-semibold text-sm text-base-content/80 mb-3">หมวดหมู่</p>
+          <ul class="space-y-2 text-sm">
+            <li><a href="/category/technology" class="text-base-content/60 hover:text-primary transition-colors">Technology</a></li>
+            <li><a href="/category/programming" class="text-base-content/60 hover:text-primary transition-colors">Programming</a></li>
+            <li><a href="/category/lifestyle" class="text-base-content/60 hover:text-primary transition-colors">Lifestyle</a></li>
+            <li><a href="/category/review" class="text-base-content/60 hover:text-primary transition-colors">Review</a></li>
+            <li><a href="/category/tokusatsu" class="text-base-content/60 hover:text-primary transition-colors">Tokusatsu</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="border-t border-base-content/5 mt-10 pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <!-- Copyright -->
+      <p class="text-xs text-base-content/60">
+        &copy; {new Date().getFullYear()} Janlate Blog. All rights reserved.
+      </p>
+
+      <!-- Social Icons -->
+      <div class="flex items-center gap-1">
+        <a href="https://github.com/TePlus" target="_blank" rel="noopener" aria-label="GitHub" class="btn btn-ghost btn-circle">
+          <Icon name="tabler:brand-github" class="h-4 w-4" />
+        </a>
+        <a href="https://x.com/TePlus" target="_blank" rel="noopener" aria-label="X" class="btn btn-ghost btn-circle">
+          <Icon name="tabler:brand-x" class="h-4 w-4" />
+        </a>
+        <a href="/rss.xml" aria-label="RSS Feed" class="btn btn-ghost btn-circle">
+          <Icon name="tabler:rss" class="h-4 w-4" />
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

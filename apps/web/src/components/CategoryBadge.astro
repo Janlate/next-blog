@@ -1,0 +1,12 @@
+---
+interface Props {
+  name: string;
+  slug: string;
+}
+
+const { name, slug } = Astro.props;
+---
+
+<a href={`/category/${slug}`} class="badge badge-primary hover:brightness-110 transition-all duration-100">
+  {name}
+</a>

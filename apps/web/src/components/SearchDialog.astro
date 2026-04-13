@@ -1,0 +1,83 @@
+---
+import { Icon } from 'astro-icon/components';
+---
+
+<dialog id="search-dialog" class="modal">
+  <div class="modal-box w-11/12 max-w-2xl">
+    <form method="dialog">
+      <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="ปิด"><Icon name="tabler:x" class="h-4 w-4" /></button>
+    </form>
+    <h3 class="font-semibold text-lg mb-4">ค้นหาบทความ</h3>
+    <div id="pagefind-container"></div>
+  </div>
+  <form method="dialog" class="modal-backdrop">
+    <button>close</button>
+  </form>
+</dialog>
+
+<script>
+  function initSearchDialog() {
+    const dialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
+    if (!dialog) return;
+
+    // Keyboard shortcut: Ctrl+K / Cmd+K
+    document.addEventListener('keydown', (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        dialog.showModal();
+        loadPagefind();
+      }
+    });
+
+    // Search button trigger
+    document.querySelectorAll('[data-open-search]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        dialog.showModal();
+        loadPagefind();
+      });
+    });
+
+    let pagefindLoaded = false;
+
+    function loadPagefind() {
+      if (pagefindLoaded) return;
+      pagefindLoaded = true;
+
+      const container = document.getElementById('pagefind-container');
+      if (!container) return;
+
+      // Load pagefind CSS
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = '/pagefind/pagefind-ui.css';
+      document.head.appendChild(link);
+
+      // Load pagefind JS
+      const script = document.createElement('script');
+      script.src = '/pagefind/pagefind-ui.js';
+      script.onload = () => {
+        // @ts-ignore - PagefindUI is loaded dynamically
+        if (typeof window.PagefindUI !== 'undefined') {
+          // @ts-ignore
+          new window.PagefindUI({
+            element: '#pagefind-container',
+            showSubResults: true,
+            showImages: false,
+          });
+          // Focus the search input
+          const input = container.querySelector<HTMLInputElement>('input');
+          if (input) input.focus();
+        }
+      };
+      script.onerror = () => {
+        container.innerHTML =
+          '<p class="text-base-content/60 text-sm py-4">ระบบค้นหายังไม่พร้อมใช้งาน กรุณา build เว็บไซต์ก่อนใช้งาน</p>';
+      };
+      document.head.appendChild(script);
+    }
+  }
+
+  // Run on initial load and on Astro page transitions
+  initSearchDialog();
+  document.addEventListener('astro:after-swap', initSearchDialog);
+</script>
