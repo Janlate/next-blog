@@ -97,9 +97,18 @@ const jsonLdScripts = jsonLd
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     ))}
 
+    <script is:inline>
+      // Apply saved theme immediately to prevent FOUC
+      (function() {
+        var t = localStorage.getItem('theme');
+        if (t) document.documentElement.setAttribute('data-theme', t);
+      })();
+    </script>
     <script>
       import { themeChange } from 'theme-change';
-      themeChange();
+      // false = don't wait for DOMContentLoaded (already loaded in Astro)
+      themeChange(false);
+      document.addEventListener('astro:after-swap', () => themeChange(false));
     </script>
   </head>
   <body class="min-h-screen flex flex-col bg-base-100 text-base-content">

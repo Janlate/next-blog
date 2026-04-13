@@ -7,3 +7,23 @@ import { Icon } from 'astro-icon/components';
   <Icon name="tabler:sun" class="swap-off h-5 w-5" />
   <Icon name="tabler:moon" class="swap-on h-5 w-5" />
 </label>
+
+<script>
+  function syncThemeCheckbox() {
+    const current = document.documentElement.getAttribute('data-theme');
+    const checkboxes = document.querySelectorAll<HTMLInputElement>('[data-toggle-theme]');
+    checkboxes.forEach((cb) => {
+      const themes = cb.getAttribute('data-toggle-theme')?.split(',') || [];
+      // checked = first theme is active (forest-dark)
+      cb.checked = current === themes[0];
+    });
+  }
+
+  // Sync on load and after Astro swap
+  syncThemeCheckbox();
+  document.addEventListener('astro:after-swap', syncThemeCheckbox);
+
+  // Also sync when theme changes (via mutation observer on data-theme)
+  const observer = new MutationObserver(syncThemeCheckbox);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
