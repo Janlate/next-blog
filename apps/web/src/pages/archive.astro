@@ -3,7 +3,12 @@ export const prerender = true;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getAllArticles } from '../lib/strapi';
 
-const articles = await getAllArticles();
+let articles: Awaited<ReturnType<typeof getAllArticles>> = [];
+try {
+  articles = await getAllArticles();
+} catch {
+  // Fall back to empty array if Strapi is unavailable
+}
 const grouped = new Map<number, Map<string, typeof articles>>();
 
 for (const article of articles) {

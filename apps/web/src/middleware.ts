@@ -15,11 +15,12 @@ export const onRequest = defineMiddleware(async (_context, next) => {
     'Content-Security-Policy',
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline'",
+      "script-src 'self' 'unsafe-inline' https://giscus.app https://www.googletagmanager.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       `img-src 'self' data: https: ${STRAPI_URL}`,
-      `connect-src 'self' ${STRAPI_URL}`,
+      `connect-src 'self' ${STRAPI_URL} https://www.google-analytics.com`,
+      "frame-src 'self' https://giscus.app",
     ].join('; ')
   );
 

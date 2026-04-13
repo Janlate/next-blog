@@ -14,7 +14,7 @@ export async function GET(context: APIContext) {
   return rss({
     title: 'Janlate Blog',
     description: 'เรื่องราวจากชีวิตประจำวัน',
-    site: context.site?.toString() || 'https://example.com',
+    site: context.site?.toString() || 'https://janlate.dev',
     items: articles.map((article: any) => ({
       title: article.title,
       description: article.excerpt,

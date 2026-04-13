@@ -49,6 +49,7 @@ import { Icon } from 'astro-icon/components';
       if (!email) return;
 
       btn.disabled = true;
+      const originalHTML = btn.innerHTML;
       btn.innerHTML = '<span class="loading loading-spinner loading-sm"></span> กำลังส่ง...';
 
       try {
@@ -79,7 +80,7 @@ import { Icon } from 'astro-icon/components';
         }
       } finally {
         btn.disabled = false;
-        btn.textContent = 'สมัครรับข่าวสาร';
+        btn.innerHTML = originalHTML;
       }
     });
   }

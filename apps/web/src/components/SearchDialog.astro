@@ -16,7 +16,13 @@ import { Icon } from 'astro-icon/components';
 </dialog>
 
 <script>
+  let searchController: AbortController | null = null;
+
   function initSearchDialog() {
+    if (searchController) searchController.abort();
+    searchController = new AbortController();
+    const signal = searchController.signal;
+
     const dialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
     if (!dialog) return;
 
@@ -27,14 +33,14 @@ import { Icon } from 'astro-icon/components';
         dialog.showModal();
         loadPagefind();
       }
-    });
+    }, { signal });
 
     // Search button trigger
     document.querySelectorAll('[data-open-search]').forEach((btn) => {
       btn.addEventListener('click', () => {
         dialog.showModal();
         loadPagefind();
-      });
+      }, { signal });
     });
 
     let pagefindLoaded = false;

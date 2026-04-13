@@ -1,4 +1,5 @@
 import { createHighlighter, type Highlighter } from 'shiki';
+import { slugify } from './slugify';
 
 let highlighter: Highlighter | null = null;
 
@@ -119,7 +120,7 @@ export async function renderBlocks(blocks: any[]): Promise<string> {
         case 'heading': {
           const level = Math.min(Math.max(Number(block.level) || 2, 1), 6);
           const headingText = block.children?.map((c: any) => c.text || '').join('') || '';
-          const slug = headingText.toLowerCase().replace(/[^a-zA-Z0-9\u0E00-\u0E7F]+/g, '-').replace(/^-|-$/g, '');
+          const slug = slugify(headingText);
           return `<h${level} id="${slug}">${renderChildren(block.children)}</h${level}>`;
         }
 

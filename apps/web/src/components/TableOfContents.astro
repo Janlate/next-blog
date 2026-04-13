@@ -1,4 +1,6 @@
 ---
+import { slugify } from '../lib/slugify';
+
 interface TocItem {
   text: string;
   slug: string;
@@ -15,7 +17,7 @@ const headings: TocItem[] = (content || [])
   .filter((block: any) => block.type === 'heading')
   .map((block: any) => {
     const text = block.children?.map((c: any) => c.text || '').join('') || '';
-    const slug = text.toLowerCase().replace(/[^a-zA-Z0-9ก-๙]+/g, '-').replace(/^-|-$/g, '');
+    const slug = slugify(text);
     return { text, slug, level: block.level || 2 };
   });
 ---
