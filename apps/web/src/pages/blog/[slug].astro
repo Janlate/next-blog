@@ -2,9 +2,12 @@
 export const prerender = true;
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReadingProgress from '../../components/ReadingProgress.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
 import PostCard from '../../components/PostCard.astro';
 import CategoryBadge from '../../components/CategoryBadge.astro';
 import ShareButtons from '../../components/ShareButtons.astro';
+import GiscusComments from '../../components/GiscusComments.astro';
 import { getAllArticles, getArticlesByCategory, getStrapiImageUrl } from '../../lib/strapi';
 import { calculateReadingTime } from '../../lib/readingTime';
 import { renderBlocks } from '../../lib/blockRenderer';
@@ -93,6 +96,7 @@ const jsonLd = [
     tags: article.tags || undefined,
   }}
 >
+  <ReadingProgress />
   <article class="container mx-auto px-4 py-8 max-w-3xl">
     <!-- Breadcrumbs -->
     <div class="breadcrumbs text-sm mb-6">
@@ -144,34 +148,48 @@ const jsonLd = [
       )}
     </header>
 
-    <!-- Content -->
-    <div class="prose prose-lg max-w-none mb-10" set:html={htmlContent} />
-
-    <!-- Share buttons -->
-    <div class="divider" />
-    <ShareButtons title={article.title} url={pageUrl} />
-
-    <!-- Related posts -->
-    {relatedArticles.length > 0 && (
-      <section class="mt-12">
-        <h2 class="text-2xl font-semibold mb-6">บทความที่เกี่ยวข้อง</h2>
-        <div class="space-y-4">
-          {relatedArticles.map((related: any) => (
-            <PostCard
-              title={related.title}
-              slug={related.slug}
-              excerpt={related.excerpt}
-              coverUrl={getStrapiImageUrl(related.cover)}
-              coverAlt={related.cover?.alternativeText || related.title}
-              categoryName={related.category?.name || null}
-              categorySlug={related.category?.slug || null}
-              readingTime={calculateReadingTime(related.content as unknown[])}
-              publishedAt={related.publishedAt}
-            />
-          ))}
+    <div class="lg:flex lg:gap-10">
+      <!-- TOC sidebar -->
+      <aside class="lg:w-56 shrink-0">
+        <div class="lg:sticky lg:top-20">
+          <TableOfContents content={article.content} />
         </div>
-      </section>
-    )}
+      </aside>
+      <!-- Main content -->
+      <div class="flex-1 min-w-0">
+        <!-- Content -->
+        <div class="prose prose-lg max-w-none mb-10" set:html={htmlContent} />
+
+        <!-- Share buttons -->
+        <div class="divider" />
+        <ShareButtons title={article.title} url={pageUrl} />
+
+        <!-- Comments -->
+        <GiscusComments />
+
+        <!-- Related posts -->
+        {relatedArticles.length > 0 && (
+          <section class="mt-12">
+            <h2 class="text-2xl font-semibold mb-6">บทความที่เกี่ยวข้อง</h2>
+            <div class="space-y-4">
+              {relatedArticles.map((related: any) => (
+                <PostCard
+                  title={related.title}
+                  slug={related.slug}
+                  excerpt={related.excerpt}
+                  coverUrl={getStrapiImageUrl(related.cover)}
+                  coverAlt={related.cover?.alternativeText || related.title}
+                  categoryName={related.category?.name || null}
+                  categorySlug={related.category?.slug || null}
+                  readingTime={calculateReadingTime(related.content as unknown[])}
+                  publishedAt={related.publishedAt}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
   </article>
 
   <script>

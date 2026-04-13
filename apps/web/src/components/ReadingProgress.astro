@@ -1,0 +1,21 @@
+<div id="reading-progress" class="fixed top-0 left-0 h-0.5 bg-primary z-50 transition-all duration-100" style="width: 0%"></div>
+
+<script>
+  function initProgress() {
+    const bar = document.getElementById('reading-progress');
+    if (!bar) return;
+
+    function update() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      bar.style.width = progress + '%';
+    }
+
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  }
+
+  initProgress();
+  document.addEventListener('astro:after-swap', initProgress);
+</script>

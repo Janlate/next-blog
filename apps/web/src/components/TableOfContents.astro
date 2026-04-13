@@ -1,0 +1,39 @@
+---
+interface TocItem {
+  text: string;
+  slug: string;
+  level: number;
+}
+
+interface Props {
+  content: any[];
+}
+
+const { content } = Astro.props;
+
+const headings: TocItem[] = (content || [])
+  .filter((block: any) => block.type === 'heading')
+  .map((block: any) => {
+    const text = block.children?.map((c: any) => c.text || '').join('') || '';
+    const slug = text.toLowerCase().replace(/[^a-zA-Z0-9ก-๙]+/g, '-').replace(/^-|-$/g, '');
+    return { text, slug, level: block.level || 2 };
+  });
+---
+
+{headings.length > 2 && (
+  <nav class="toc hidden lg:block" aria-label="สารบัญ">
+    <p class="text-sm font-semibold text-base-content/80 mb-3">สารบัญ</p>
+    <ul class="space-y-2 text-sm border-l-2 border-base-content/10">
+      {headings.map((h) => (
+        <li style={`padding-left: ${(h.level - 2) * 16 + 12}px`}>
+          <a
+            href={`#${h.slug}`}
+            class="block text-base-content/50 hover:text-primary transition-colors duration-100 py-0.5"
+          >
+            {h.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

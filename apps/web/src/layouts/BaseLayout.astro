@@ -4,6 +4,8 @@ import '../styles/app.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import SearchDialog from '../components/SearchDialog.astro';
+import CookieConsent from '../components/CookieConsent.astro';
+import BackToTop from '../components/BackToTop.astro';
 
 interface Props {
   title: string;
@@ -131,5 +133,7 @@ const jsonLdScripts = jsonLd
     </main>
 
     <Footer />
+    <CookieConsent />
+    <BackToTop />
   </body>
 </html>
