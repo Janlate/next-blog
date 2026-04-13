@@ -1,0 +1,89 @@
+---
+import { Icon } from 'astro-icon/components';
+---
+
+<section class="container mx-auto max-w-5xl px-4 py-16">
+  <div class="rounded-2xl bg-gradient-to-br from-primary/10 via-base-200 to-secondary/10 border border-base-content/5 p-8 sm:p-12 text-center">
+    <Icon name="tabler:mail" class="h-10 w-10 text-primary mx-auto mb-4" />
+    <h2 class="text-2xl sm:text-3xl font-semibold mb-3">Newsletter</h2>
+    <p class="text-base-content/60 max-w-md mx-auto mb-8">
+      รับบทความใหม่ส่งตรงถึงอีเมลของคุณ ไม่มีสแปม ยกเลิกได้ทุกเมื่อ
+    </p>
+
+    <form id="newsletter-form" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+      <input
+        type="email"
+        name="email"
+        placeholder="your@email.com"
+        required
+        class="input input-bordered flex-1 rounded-full text-center sm:text-left"
+        aria-label="อีเมล"
+      />
+      <button type="submit" class="btn btn-primary rounded-full" id="newsletter-btn">
+        <Icon name="tabler:send" class="h-4 w-4" />
+        สมัครรับข่าวสาร
+      </button>
+    </form>
+
+    <p id="newsletter-message" class="mt-4 text-sm hidden"></p>
+  </div>
+</section>
+
+<script>
+  function initNewsletter() {
+    const form = document.getElementById('newsletter-form') as HTMLFormElement | null;
+    if (!form) return;
+
+    // Prevent duplicate listeners
+    const fresh = form.cloneNode(true) as HTMLFormElement;
+    form.parentNode?.replaceChild(fresh, form);
+
+    fresh.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const btn = fresh.querySelector('#newsletter-btn') as HTMLButtonElement;
+      const msg = document.getElementById('newsletter-message');
+      const emailInput = fresh.querySelector('input[name="email"]') as HTMLInputElement;
+      const email = emailInput.value.trim();
+
+      if (!email) return;
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loading loading-spinner loading-sm"></span> กำลังส่ง...';
+
+      try {
+        const res = await fetch('/api/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+
+        const data = await res.json();
+
+        if (msg) {
+          msg.classList.remove('hidden', 'text-error', 'text-success');
+          if (res.ok) {
+            msg.classList.add('text-success');
+            msg.textContent = data.message || 'สมัครสำเร็จ!';
+            emailInput.value = '';
+          } else {
+            msg.classList.add('text-error');
+            msg.textContent = data.error || 'เกิดข้อผิดพลาด';
+          }
+        }
+      } catch {
+        if (msg) {
+          msg.classList.remove('hidden', 'text-success');
+          msg.classList.add('text-error');
+          msg.textContent = 'ไม่สามารถเชื่อมต่อได้ กรุณาลองใหม่';
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'สมัครรับข่าวสาร';
+      }
+    });
+  }
+
+  initNewsletter();
+  document.addEventListener('astro:after-swap', initNewsletter);
+</script>

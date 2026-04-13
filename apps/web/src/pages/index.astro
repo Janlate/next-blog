@@ -10,6 +10,7 @@ import { websiteSchema } from '../lib/jsonLd';
 import { formatDateTh } from '../lib/formatDate';
 import ScrollAnimation from '../components/ScrollAnimation.astro';
 import EmptyState from '../components/EmptyState.astro';
+import Newsletter from '../components/Newsletter.astro';
 
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') || '';
 
@@ -168,6 +169,9 @@ function getCategoryIcon(slug: string): string {
       )}
     </>
   )}
+
+  <!-- Newsletter Section -->
+  <Newsletter />
 
   <!-- Categories Section -->
   {categories.length > 0 && (
