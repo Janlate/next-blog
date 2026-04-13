@@ -1,5 +1,14 @@
 ---
 import { Icon } from 'astro-icon/components';
+import { getCategories } from '../lib/strapi';
+
+let categories: any[] = [];
+try {
+  const res = await getCategories();
+  categories = res.data;
+} catch {
+  // Categories not available
+}
 ---
 
 <footer class="bg-base-200 border-t border-base-content/5">
@@ -27,16 +36,20 @@ import { Icon } from 'astro-icon/components';
             <li><a href="/about" class="text-base-content/60 hover:text-primary transition-colors">เกี่ยวกับ</a></li>
           </ul>
         </div>
-        <div>
-          <p class="font-semibold text-sm text-base-content/80 mb-3">หมวดหมู่</p>
-          <ul class="space-y-2 text-sm">
-            <li><a href="/category/technology" class="text-base-content/60 hover:text-primary transition-colors">Technology</a></li>
-            <li><a href="/category/programming" class="text-base-content/60 hover:text-primary transition-colors">Programming</a></li>
-            <li><a href="/category/lifestyle" class="text-base-content/60 hover:text-primary transition-colors">Lifestyle</a></li>
-            <li><a href="/category/review" class="text-base-content/60 hover:text-primary transition-colors">Review</a></li>
-            <li><a href="/category/tokusatsu" class="text-base-content/60 hover:text-primary transition-colors">Tokusatsu</a></li>
-          </ul>
-        </div>
+        {categories.length > 0 && (
+          <div>
+            <p class="font-semibold text-sm text-base-content/80 mb-3">หมวดหมู่</p>
+            <ul class="space-y-2 text-sm">
+              {categories.map((cat: any) => (
+                <li>
+                  <a href={`/category/${cat.slug}`} class="text-base-content/60 hover:text-primary transition-colors">
+                    {cat.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </div>
 

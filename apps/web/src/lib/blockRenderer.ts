@@ -126,10 +126,10 @@ export async function renderBlocks(blocks: any[]): Promise<string> {
         case 'image': {
           const src = sanitizeUrl(block.image?.url || '');
           const alt = escapeAttr(block.image?.alternativeText || '');
-          const width = Number(block.image?.width) || '';
-          const height = Number(block.image?.height) || '';
+          const widthAttr = Number(block.image?.width) ? ` width="${Number(block.image.width)}"` : '';
+          const heightAttr = Number(block.image?.height) ? ` height="${Number(block.image.height)}"` : '';
           if (!src) return '';
-          return `<img src="${src}" alt="${alt}" width="${width}" height="${height}" loading="lazy" />`;
+          return `<img src="${src}" alt="${alt}"${widthAttr}${heightAttr} loading="lazy" />`;
         }
 
         default:

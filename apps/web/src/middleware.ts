@@ -1,5 +1,7 @@
 import { defineMiddleware } from 'astro:middleware';
 
+const STRAPI_URL = import.meta.env.STRAPI_URL || 'http://localhost:1337';
+
 export const onRequest = defineMiddleware(async (_context, next) => {
   const response = await next();
 
@@ -16,8 +18,8 @@ export const onRequest = defineMiddleware(async (_context, next) => {
       "script-src 'self' 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
-      "img-src 'self' data: https: http://localhost:1337",
-      "connect-src 'self' http://localhost:1337",
+      `img-src 'self' data: https: ${STRAPI_URL}`,
+      `connect-src 'self' ${STRAPI_URL}`,
     ].join('; ')
   );
 
